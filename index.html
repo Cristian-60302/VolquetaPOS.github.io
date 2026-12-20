@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control de Viajes y Volquetas</title>
+  <link rel="icon" type="image/x-icon" href="volquetas.ico" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ENCABEZADO Y RESUMEN FINANCIERO -->
+  <header class="topbar no-print">
+    <div class="brand">
+      <h1>INCOVE <span>Logística &amp; Volquetas</span></h1>
+      <span id="api-status" class="badge badge-warn">Conectando...</span>
+    </div>
+
+    <!-- FILTRO POR FECHAS DE LOS KPIS -->
+    <div class="kpi-filter-bar">
+      <span><strong>Período KPIs:</strong></span>
+      <label for="kpi-desde">Desde</label>
+      <input type="date" id="kpi-desde" />
+      <label for="kpi-hasta">Hasta</label>
+      <input type="date" id="kpi-hasta" />
+      <button type="button" id="btn-kpi-filtrar" class="btn-primary btn-sm">Filtrar</button>
+      <button type="button" id="btn-kpi-mes" class="btn-secondary btn-sm">Este mes</button>
+      <button type="button" id="btn-kpi-todo" class="btn-secondary btn-sm">Todo</button>
+    </div>
+
+    <section class="kpi-grid" aria-label="Resumen financiero">
+      <div class="kpi-card">
+        <small>Facturado Clientes</small>
+        <strong id="kpi-ventas">$0</strong>
+      </div>
+      <div class="kpi-card">
+        <small>Costo Terceros</small>
+        <strong id="kpi-costos">$0</strong>
+      </div>
+      <div class="kpi-card kpi-profit">
+        <small>Ganancia Neta</small>
+        <strong id="kpi-ganancia">$0</strong>
+      </div>
+      <div class="kpi-card kpi-debt">
+        <small>Por Pagar Flota</small>
+        <strong id="kpi-por-pagar">$0</strong>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tab-nuevo">+ Registrar Viaje</button>
+      <button class="tab-btn" data-tab="tab-historial">Historial de Viajes</button>
+      <button class="tab-btn" data-tab="tab-cuentas">Cuentas por Pagar / Factura</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ==========================================
+         SECCIÓN 1: REGISTRAR VIAJE
+    =========================================== -->
+    <section id="tab-nuevo" class="tab-panel active no-print">
+      <div class="card">
+        <h2>Nuevo Registro de Viaje</h2>
+        <form id="form-viaje" autocomplete="off">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="tipo_operacion">Tipo de Operación *</label>
+              <select id="tipo_operacion" required>
+                <option value="PROPIO">Viaje Directo / Flota Propia</option>
+                <option value="INTERMEDIACION">Intermediación (Tercero / Volqueta ajena)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="fecha">Fecha del Viaje *</label>
+              <input type="date" id="fecha" required />
+            </div>
+
+            <div class="form-group" id="grupo-transportador">
+              <label for="transportador_id">Transportador / Dueño Flota *</label>
+              <div class="inline-action">
+                <select id="transportador_id" required></select>
+                <button type="button" id="btn-nuevo-transp" class="btn-secondary" title="Agregar transportador">+</button>
+                <button type="button" id="btn-editar-transp" class="btn-edit-opt" title="Editar transportador">✎</button>
+              </div>
+            </div>
+
+            <!-- CATÁLOGOS DINÁMICOS CON + Y ✎ -->
+            <div class="form-group">
+              <label for="cliente_empresa">Cliente / Empresa *</label>
+              <div class="inline-action">
+                <select id="cliente_empresa" data-cat="CLIENTE" required></select>
+                <button type="button" class="btn-secondary btn-add-cat" data-cat="CLIENTE" data-label="Cliente / Empresa" title="Agregar">+</button>
+                <button type="button" class="btn-edit-opt btn-edit-cat" data-cat="CLIENTE" data-label="Cliente / Empresa" title="Editar">✎</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="obra_destino">Obra / Destino *</label>
+              <div class="inline-action">
+                <select id="obra_destino" data-cat="OBRA" required></select>
+                <button type="button" class="btn-secondary btn-add-cat" data-cat="OBRA" data-label="Obra / Destino" title="Agregar">+</button>
+                <button type="button" class="btn-edit-opt btn-edit-cat" data-cat="OBRA" data-label="Obra / Destino" title="Editar">✎</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="material">Material *</label>
+              <div class="inline-action">
+                <select id="material" data-cat="MATERIAL" required></select>
+                <button type="button" class="btn-secondary btn-add-cat" data-cat="MATERIAL" data-label="Material" title="Agregar">+</button>
+                <button type="button" class="btn-edit-opt btn-edit-cat" data-cat="MATERIAL" data-label="Material" title="Editar">✎</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="tipo_viaje">Tipo de Vehículo / Viaje *</label>
+              <div class="inline-action">
+                <select id="tipo_viaje" data-cat="TIPO_VIAJE" required></select>
+                <button type="button" class="btn-secondary btn-add-cat" data-cat="TIPO_VIAJE" data-label="Tipo de Vehículo / Viaje" title="Agregar">+</button>
+                <button type="button" class="btn-edit-opt btn-edit-cat" data-cat="TIPO_VIAJE" data-label="Tipo de Vehículo / Viaje" title="Editar">✎</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="nombre_conductor">Nombre del Conductor</label>
+              <div class="inline-action">
+                <select id="nombre_conductor" data-cat="CONDUCTOR"></select>
+                <button type="button" class="btn-secondary btn-add-cat" data-cat="CONDUCTOR" data-label="Conductor" title="Agregar">+</button>
+                <button type="button" class="btn-edit-opt btn-edit-cat" data-cat="CONDUCTOR" data-label="Conductor" title="Editar">✎</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="placa_vehiculo">Placa Volqueta</label>
+              <div class="inline-action">
+                <select id="placa_vehiculo" data-cat="PLACA"></select>
+                <button type="button" class="btn-secondary btn-add-cat" data-cat="PLACA" data-label="Placa Volqueta" title="Agregar">+</button>
+                <button type="button" class="btn-edit-opt btn-edit-cat" data-cat="PLACA" data-label="Placa Volqueta" title="Editar">✎</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="cantidad_viajes">Cantidad de Viajes *</label>
+              <input type="number" id="cantidad_viajes" min="1" value="1" required />
+            </div>
+
+            <div class="form-group">
+              <label for="valor_unitario_cliente">Valor Unitario Venta Cliente ($) *</label>
+              <div class="inline-action">
+                <input type="text" inputmode="numeric" id="valor_unitario_cliente" class="input-moneda" placeholder="Ej: 1.400.000" required />
+                <button type="button" class="btn-paste-calc" data-target="valor_unitario_cliente" title="Pegar resultado de calculadora">Calc</button>
+              </div>
+            </div>
+
+            <div class="form-group hidden" id="grupo-costo-proveedor">
+              <label for="valor_unitario_proveedor">Costo Unitario Proveedor ($) *</label>
+              <div class="inline-action">
+                <input type="text" inputmode="numeric" id="valor_unitario_proveedor" class="input-moneda" placeholder="Ej: 1.350.000" />
+                <button type="button" class="btn-paste-calc" data-target="valor_unitario_proveedor" title="Pegar resultado de calculadora">Calc</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="estado_cobro_cliente">Estado Cobro al Cliente</label>
+              <select id="estado_cobro_cliente">
+                <option value="PENDIENTE">Pendiente (Fiado / Crédito)</option>
+                <option value="PAGADO">Pagado de Contado</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="observaciones">Observaciones / N° Vale</label>
+              <input type="text" id="observaciones" placeholder="Ej: Vale #405 - autorizado por ingeniero de obra" />
+            </div>
+          </div>
+
+          <!-- PREVISUALIZACIÓN DE CÁLCULOS EN VIVO -->
+          <div class="live-summary">
+            <div>
+              <span>Total Venta Cliente:</span>
+              <strong id="prev-venta">$0</strong>
+            </div>
+            <div id="prev-box-costo" class="hidden">
+              <span>Total Deuda Proveedor:</span>
+              <strong id="prev-costo">$0</strong>
+            </div>
+            <div class="profit-highlight">
+              <span>Ganancia Neta INCOVE:</span>
+              <strong id="prev-ganancia">$0</strong>
+            </div>
+          </div>
+
+          <!-- FIRMA DIGITAL OPCIONAL DEL CONDUCTOR -->
+          <div class="signature-box">
+            <div class="signature-header">
+              <label>Firma del Conductor (Opcional - dibujar en pantalla)</label>
+              <button type="button" id="btn-limpiar-firma" class="btn-secondary btn-sm">Limpiar firma</button>
+            </div>
+            <canvas id="canvas-firma" width="600" height="160"></canvas>
+            <small class="hint">Si el conductor no firma, el viaje se guarda sin firma automáticamente.</small>
+          </div>
+
+          <button type="submit" class="btn-primary btn-block" id="btn-guardar-viaje">Guardar Registro de Viaje</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN 2: HISTORIAL DE VIAJES
+    =========================================== -->
+    <section id="tab-historial" class="tab-panel no-print">
+      <div class="card">
+        <div class="section-header">
+          <h2>Historial de Viajes Registrados</h2>
+          <button type="button" id="btn-refrescar-viajes" class="btn-secondary">Actualizar</button>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Cliente / Obra</th>
+                <th>Material / Tipo</th>
+                <th>Flota / Conductor</th>
+                <th>Cant.</th>
+                <th>Venta Cliente</th>
+                <th>Costo Prov.</th>
+                <th>Ganancia</th>
+                <th>Cobro</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-viajes">
+              <tr><td colspan="9" class="text-center">Cargando registros...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN 3: CUENTAS POR PAGAR Y LIQUIDACIÓN
+    =========================================== -->
+    <section id="tab-cuentas" class="tab-panel">
+      <div class="card no-print">
+        <h2>Deuda por Pagar a Transportadores</h2>
+        <div class="filter-bar">
+          <div class="form-group">
+            <label for="cxp-transportador">Seleccionar Transportador</label>
+            <select id="cxp-transportador"></select>
+          </div>
+          <div class="form-group">
+            <label for="cxp-desde">Desde (Fecha)</label>
+            <input type="date" id="cxp-desde" />
+          </div>
+          <div class="form-group">
+            <label for="cxp-hasta">Hasta (Fecha)</label>
+            <input type="date" id="cxp-hasta" />
+          </div>
+          <div class="filter-actions">
+            <button type="button" id="btn-consultar-cxp" class="btn-primary">Consultar Cuenta</button>
+            <button type="button" id="btn-imprimir-factura" class="btn-secondary">Imprimir / PDF Factura</button>
+          </div>
+        </div>
+
+        <form id="form-abono" class="abono-box">
+          <h3>Registrar Abono / Pago al Transportador</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="abono-fecha">Fecha Abono *</label>
+              <input type="date" id="abono-fecha" required />
+            </div>
+            <div class="form-group">
+              <label for="abono-monto">Monto Abonado ($) *</label>
+              <div class="inline-action">
+                <input type="text" inputmode="numeric" id="abono-monto" class="input-moneda" placeholder="Ej: 2.000.000" required />
+                <button type="button" class="btn-paste-calc" data-target="abono-monto">Calc</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="abono-metodo">Método de Pago *</label>
+              <select id="abono-metodo" required>
+                <option value="Transferencia Bancolombia">Transferencia Bancolombia</option>
+                <option value="Nequi / Daviplata">Nequi / Daviplata</option>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Anticipo ACPM / Vale">Anticipo ACPM / Vale</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="abono-ref">Comprobante / Nota</label>
+              <input type="text" id="abono-ref" placeholder="Ej: Comp. #9921" />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Registrar Abono</button>
+        </form>
+      </div>
+
+      <!-- DOCUMENTO IMPRIMIBLE / FACTURA DE LIQUIDACIÓN -->
+      <div class="card invoice-sheet" id="area-factura">
+        <div class="invoice-header">
+          <div>
+            <h2>INGENIERÍA Y CONSTRUCCIONES VENECIA (INCOVE)</h2>
+            <p>Liquidación de Transporte y Suministro de Materiales</p>
+          </div>
+          <div class="invoice-meta">
+            <p><strong>Proveedor:</strong> <span id="fac-proveedor">-</span></p>
+            <p><strong>Período:</strong> <span id="fac-periodo">Histórico completo</span></p>
+            <p><strong>Emisión:</strong> <span id="fac-emision">-</span></p>
+          </div>
+        </div>
+
+        <div class="invoice-totals-bar">
+          <div>
+            <small>Total Deuda Histórica</small>
+            <strong id="fac-total-deuda">$0</strong>
+          </div>
+          <div>
+            <small>Total Abonado</small>
+            <strong id="fac-total-abonado">$0</strong>
+          </div>
+          <div class="saldo-box">
+            <small>SALDO PENDIENTE POR PAGAR</small>
+            <strong id="fac-saldo-pendiente">$0</strong>
+          </div>
+        </div>
+
+        <h3>Detalle de Viajes Liquidados</h3>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Material</th>
+                <th>Tipo Viaje</th>
+                <th>Conductor / Placa</th>
+                <th>Obra Destino</th>
+                <th>Cant.</th>
+                <th>V. Unitario</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody id="fac-tbody-viajes">
+              <tr><td colspan="8" class="text-center">Seleccione un transportador para ver el detalle.</td></tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="7" class="text-right"><strong>Subtotal Viajes en Período:</strong></td>
+                <td><strong id="fac-subtotal-periodo">$0</strong></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <h3>Historial de Abonos Realizados</h3>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Método de Pago</th>
+                <th>Referencia / Nota</th>
+                <th>Monto Abonado</th>
+              </tr>
+            </thead>
+            <tbody id="fac-tbody-abonos">
+              <tr><td colspan="4" class="text-center">Sin abonos registrados.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CALCULADORA FLOTANTE -->
+  <button type="button" id="fab-calc" class="fab-calc no-print" aria-label="Abrir calculadora" title="Calculadora rápida">
+    🧮
+  </button>
+
+  <aside id="calc-drawer" class="calc-drawer hidden no-print" aria-label="Calculadora">
+    <div class="calc-header">
+      <span>Calculadora INCOVE</span>
+      <button type="button" id="btn-cerrar-calc" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="calc-display-box">
+      <div id="calc-history" class="calc-history"></div>
+      <input type="text" id="calc-display" value="0" readonly />
+    </div>
+    <div class="calc-keys">
+      <button type="button" data-key="C" class="key-fn">C</button>
+      <button type="button" data-key="BACK" class="key-fn">⌫</button>
+      <button type="button" data-key="%" class="key-fn">%</button>
+      <button type="button" data-key="/" class="key-op">÷</button>
+
+      <button type="button" data-key="7">7</button>
+      <button type="button" data-key="8">8</button>
+      <button type="button" data-key="9">9</button>
+      <button type="button" data-key="*" class="key-op">×</button>
+
+      <button type="button" data-key="4">4</button>
+      <button type="button" data-key="5">5</button>
+      <button type="button" data-key="6">6</button>
+      <button type="button" data-key="-" class="key-op">−</button>
+
+      <button type="button" data-key="1">1</button>
+      <button type="button" data-key="2">2</button>
+      <button type="button" data-key="3">3</button>
+      <button type="button" data-key="+" class="key-op">+</button>
+
+      <button type="button" data-key="000">000</button>
+      <button type="button" data-key="0">0</button>
+      <button type="button" data-key=".">.</button>
+      <button type="button" data-key="=" class="key-eq">=</button>
+    </div>
+    <button type="button" id="btn-copiar-calc" class="btn-secondary btn-block btn-sm">Copiar resultado</button>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+</html>
