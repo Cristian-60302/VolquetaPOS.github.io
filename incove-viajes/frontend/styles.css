@@ -1,0 +1,410 @@
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --primary: #d97706;       /* Ámbar ferretería / maquinaria */
+  --primary-dark: #b45309;
+  --dark: #0f172a;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #cbd5e1;
+  --success: #15803d;
+  --danger: #b91c1c;
+  --radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  padding-bottom: 90px;
+}
+
+.hidden { display: none !important; }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+
+/* TOPBAR & KPIS */
+.topbar {
+  background: var(--dark);
+  color: #fff;
+  padding: 1rem;
+}
+
+.brand {
+  max-width: 1150px;
+  margin: 0 auto 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.brand h1 { font-size: 1.25rem; }
+.brand span { font-weight: 400; color: #cbd5e1; font-size: 0.9rem; }
+
+.badge {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.badge-ok { background: #166534; color: #dcfce7; }
+.badge-warn { background: #92400e; color: #fef3c7; }
+
+/* BARRA DE FILTRO POR FECHAS PARA KPIS */
+.kpi-filter-bar {
+  max-width: 1150px;
+  margin: 0 auto 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+}
+.kpi-filter-bar input[type="date"] {
+  width: auto;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.85rem;
+}
+
+.kpi-grid {
+  max-width: 1150px;
+  margin: 0 auto 1rem;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+.kpi-card {
+  background: #1e293b;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  border-left: 4px solid #475569;
+}
+.kpi-card small { display: block; color: #94a3b8; font-size: 0.78rem; }
+.kpi-card strong { font-size: 1.15rem; margin-top: 0.2rem; display: block; }
+.kpi-profit { border-left-color: #22c55e; }
+.kpi-debt { border-left-color: #f59e0b; }
+
+/* NAVEGACIÓN */
+.tabs {
+  max-width: 1150px;
+  margin: 0 auto;
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+}
+
+.tab-btn {
+  background: #334155;
+  color: #e2e8f0;
+  border: none;
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tab-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* CONTENEDOR Y TARJETAS */
+.container {
+  max-width: 1150px;
+  margin: 1.25rem auto;
+  padding: 0 1rem;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  margin-bottom: 1.25rem;
+}
+
+.card h2 {
+  font-size: 1.15rem;
+  margin-bottom: 1rem;
+  color: var(--dark);
+}
+
+/* FORMULARIOS */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+@media (min-width: 640px) {
+  .form-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 960px) {
+  .form-grid { grid-template-columns: repeat(3, 1fr); }
+  .full-width { grid-column: 1 / -1; }
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+input, select {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background: #fff;
+}
+
+input:focus, select:focus {
+  outline: 2px solid var(--primary);
+  border-color: var(--primary);
+}
+
+.inline-action {
+  display: flex;
+  gap: 0.4rem;
+}
+
+/* BOTONES */
+.btn-primary, .btn-secondary, .btn-paste-calc, .btn-edit-opt {
+  border: none;
+  border-radius: 8px;
+  padding: 0.65rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-secondary { background: #e2e8f0; color: var(--dark); }
+.btn-edit-opt { background: #334155; color: #fff; padding: 0 0.65rem; font-size: 0.9rem; }
+.btn-edit-opt:hover { background: #475569; }
+.btn-paste-calc { background: #0f172a; color: #fff; padding: 0 0.75rem; font-size: 0.8rem; }
+.btn-block { width: 100%; margin-top: 1rem; padding: 0.85rem; font-size: 1rem; }
+.btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+
+/* RESUMEN EN VIVO */
+.live-summary {
+  margin-top: 1.2rem;
+  padding: 1rem;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.live-summary span { display: block; font-size: 0.8rem; color: var(--muted); }
+.live-summary strong { font-size: 1.2rem; }
+.profit-highlight strong { color: var(--success); }
+
+/* CANVAS FIRMA */
+.signature-box {
+  margin-top: 1.2rem;
+  border: 1px dashed var(--border);
+  padding: 0.85rem;
+  border-radius: var(--radius);
+  background: #fafafa;
+}
+.signature-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+#canvas-firma {
+  width: 100%;
+  max-width: 550px;
+  height: 150px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  touch-action: none;
+  display: block;
+}
+.hint { display: block; margin-top: 0.35rem; color: var(--muted); font-size: 0.8rem; }
+
+/* TABLAS */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.table-responsive { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+th, td {
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}
+th { background: #f8fafc; font-weight: 700; color: var(--dark); }
+
+/* CUENTAS POR PAGAR & FACTURA */
+.filter-bar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.8rem;
+  margin-bottom: 1.2rem;
+}
+@media (min-width: 768px) {
+  .filter-bar { grid-template-columns: 2fr 1fr 1fr auto; align-items: end; }
+}
+.filter-actions { display: flex; gap: 0.5rem; }
+
+.abono-box {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  padding: 1rem;
+  border-radius: var(--radius);
+}
+.abono-box h3 { font-size: 1rem; margin-bottom: 0.75rem; color: #92400e; }
+.abono-box button[type="submit"] { margin-top: 0.8rem; }
+
+.invoice-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 2px solid var(--dark);
+  padding-bottom: 0.85rem;
+  margin-bottom: 1rem;
+}
+.invoice-totals-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.invoice-totals-bar > div {
+  background: #f8fafc;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.invoice-totals-bar small { display: block; color: var(--muted); font-size: 0.78rem; }
+.invoice-totals-bar strong { font-size: 1.15rem; }
+.saldo-box { background: #fef2f2 !important; border-color: #fecaca !important; }
+.saldo-box strong { color: var(--danger); }
+.invoice-sheet h3 { font-size: 1rem; margin: 1.1rem 0 0.6rem; }
+
+/* CALCULADORA FLOTANTE */
+.fab-calc {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--dark);
+  color: #fff;
+  font-size: 1.6rem;
+  border: 3px solid var(--primary);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+  cursor: pointer;
+  z-index: 1000;
+}
+
+.calc-drawer {
+  position: fixed;
+  bottom: 88px;
+  right: 20px;
+  width: 280px;
+  background: #0f172a;
+  color: #fff;
+  border-radius: 14px;
+  padding: 0.85rem;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+  z-index: 1001;
+}
+.calc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+  color: #cbd5e1;
+}
+.calc-header button {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.calc-display-box {
+  background: #1e293b;
+  padding: 0.5rem;
+  border-radius: 8px;
+  margin-bottom: 0.6rem;
+}
+.calc-history {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  text-align: right;
+  min-height: 1rem;
+}
+#calc-display {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: right;
+  padding: 0.2rem 0;
+}
+.calc-keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+.calc-keys button {
+  padding: 0.65rem 0;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  background: #334155;
+  color: #fff;
+  cursor: pointer;
+}
+.calc-keys .key-op { background: var(--primary); }
+.calc-keys .key-fn { background: #475569; }
+.calc-keys .key-eq { background: #16a34a; }
+
+/* ESTILOS DE IMPRESIÓN DE FACTURA */
+@media print {
+  body { background: #fff; padding: 0; }
+  .no-print { display: none !important; }
+  .container { max-width: 100%; margin: 0; padding: 0; }
+  .card { box-shadow: none; border: none; padding: 0; }
+}

@@ -1,0 +1,4 @@
+﻿incove-viajes/backend/.env
+incove-viajes/backend/venv/
+**/__pycache__/
+*.pyc
