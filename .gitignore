@@ -2,3 +2,4 @@
 incove-viajes/backend/venv/
 **/__pycache__/
 *.pyc
+incove-viajes/venv/
